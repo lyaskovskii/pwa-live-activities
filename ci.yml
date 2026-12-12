@@ -1,0 +1,51 @@
+include:
+  - project.yml
+name: PushExperiment
+targets:
+  TimerClip:
+    sources:REPLACE: [ci/TokenProbe.swift, Shared]
+  PushControl:
+    type: application
+    platform: iOS
+    sources: [ci/TokenProbe.swift, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.pwalive.control
+    info:
+      path: .build/control/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+    entitlements:
+      path: .build/control/Control.entitlements
+      properties:
+        aps-environment: development
+    dependencies:
+      - target: ControlWidget
+        embed: true
+  ControlWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget/TimerWidget.swift, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.pwalive.control.Widget
+      INFOPLIST_FILE: Widget/Info.plist
+      SKIP_INSTALL: YES
+  PushTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ci/PushTests.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.pwalive.tests
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: PushControl
+    dependencies:
+      - target: PushControl
+schemes:
+  PushExperiment:
+    build:
+      targets:
+        PushControl: all
+        TimerClip: all
+    test:
+      targets: [PushTests]
+      gatherCoverageData: false
